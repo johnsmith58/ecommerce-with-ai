@@ -1,61 +1,67 @@
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
+import { ArrowUpRight, Package, Tags, Users } from 'lucide-react';
+import { Page, products, categories, users } from '@/components/management';
+import {
+    Card,
+    CardHeader,
+    CardTitle,
+    CardDescription,
+} from '@/components/ui/card';
 import { dashboard } from '@/routes';
+
+const modules = [
+    {
+        ...products,
+        icon: Package,
+        description: 'Manage inventory, prices and product images.',
+    },
+    {
+        ...categories,
+        icon: Tags,
+        description: 'Organize products into categories.',
+    },
+    {
+        ...users,
+        icon: Users,
+        description: 'Manage accounts and check email verification.',
+    },
+];
 
 export default function Dashboard() {
     const { auth } = usePage().props;
-
     return (
-        <>
-            <Head title="Dashboard" />
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
-                {auth.user.is_admin === true && (
-                    <section className="grid gap-4 sm:grid-cols-3">
+        <Page title="Dashboard">
+            {auth.user.is_admin === true ? (
+                <section className="grid gap-4 md:grid-cols-3">
+                    {modules.map(({ path, title, icon: Icon, description }) => (
                         <Link
-                            href="/dashboard/products"
-                            className="rounded-xl border p-6 hover:bg-muted"
+                            key={path}
+                            href={path}
+                            className="group rounded-xl focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            <h2 className="text-lg font-semibold">Products</h2>
-                            <p className="text-sm text-muted-foreground">
-                                Manage inventory, categories and product images.
-                            </p>
+                            <Card className="h-full transition-colors hover:bg-accent">
+                                <CardHeader className="gap-3">
+                                    <div className="flex items-center justify-between">
+                                        <Icon className="size-5" />
+                                        <ArrowUpRight className="size-4 text-muted-foreground" />
+                                    </div>
+                                    <CardTitle>{title}</CardTitle>
+                                    <CardDescription>
+                                        {description}
+                                    </CardDescription>
+                                </CardHeader>
+                            </Card>
                         </Link>
-                        <Link
-                            href="/dashboard/users"
-                            className="rounded-xl border p-6 hover:bg-muted"
-                        >
-                            <h2 className="text-lg font-semibold">Users</h2>
-                            <p className="text-sm text-muted-foreground">
-                                Manage accounts and check email verification.
-                            </p>
-                        </Link>
-                        <Link
-                            href="/dashboard/categories"
-                            className="rounded-xl border p-6 hover:bg-muted"
-                        >
-                            <h2 className="text-lg font-semibold">
-                                Categories
-                            </h2>
-                            <p className="text-sm text-muted-foreground">
-                                Add, edit and organize product categories.
-                            </p>
-                        </Link>
-                    </section>
-                )}
-                {!auth.user.is_admin && (
-                    <h1 className="text-xl font-semibold">
-                        Welcome, {auth.user.name}
-                    </h1>
-                )}
-            </div>
-        </>
+                    ))}
+                </section>
+            ) : (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Welcome, {auth.user.name}</CardTitle>
+                    </CardHeader>
+                </Card>
+            )}
+        </Page>
     );
 }
-
-Dashboard.layout = {
-    breadcrumbs: [
-        {
-            title: 'Dashboard',
-            href: dashboard(),
-        },
-    ],
-};
+Dashboard.layout = { breadcrumbs: [{ title: 'Dashboard', href: dashboard() }] };

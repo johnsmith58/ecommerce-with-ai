@@ -1,3 +1,32 @@
+import { Label } from '@/components/ui/label';
+import Heading from '@/components/heading';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogDescription,
+    DialogFooter,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+    Select,
+    SelectTrigger,
+    SelectContent,
+    SelectItem,
+    SelectValue,
+} from '@/components/ui/select';
+import {
+    Table,
+    TableBody,
+    TableHeader,
+    TableRow,
+    TableHead,
+    TableCell,
+} from '@/components/ui/table';
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -46,6 +75,7 @@ export type Product = {
     id: number;
     name: string;
     description: string;
+    price: string | null;
     stock_quantity: number;
     categories: Pick<Category, 'id' | 'name'>[];
     images: string[];
@@ -74,15 +104,15 @@ export function Page({
         <div className="mx-auto w-full max-w-6xl space-y-6 p-4 md:p-8">
             <Head title={title} />
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                    {title}
-                </h1>
+                <div className="[&>header]:mb-0">
+                    <Heading title={title} />
+                </div>
                 {action}
             </div>
             {typeof status === 'string' && (
-                <p role="status" className="rounded-lg bg-muted p-3 text-sm">
-                    {status}
-                </p>
+                <Alert role="status">
+                    <AlertDescription>{status}</AlertDescription>
+                </Alert>
             )}
             {children}
         </div>
@@ -131,90 +161,90 @@ export function Listing<
                     defaultValue={search}
                     className="min-w-44 flex-1"
                 />
-                <select
-                    aria-label="Sort by"
-                    name="sort"
-                    defaultValue={sort}
-                    className="rounded-md border bg-background px-3 text-sm"
-                >
-                    <option value="name">Name (A–Z)</option>
-                    <option value="newest">Newest first</option>
-                </select>
+                <Select name="sort" defaultValue={sort}>
+                    <SelectTrigger aria-label="Sort by" className="w-40">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="name">Name (A–Z)</SelectItem>
+                        <SelectItem value="newest">Newest first</SelectItem>
+                    </SelectContent>
+                </Select>
                 <Button variant="outline">Apply</Button>
                 <Button asChild variant="ghost">
                     <Link href={section.path}>Reset</Link>
                 </Button>
             </Form>
-            <div className="overflow-x-auto rounded-xl border">
-                <table className="w-full text-left text-sm whitespace-nowrap">
-                    <thead className="bg-muted text-muted-foreground">
-                        <tr>
+            <Card className="gap-0 overflow-hidden py-0">
+                <Table>
+                    <TableHeader className="bg-muted/50">
+                        <TableRow>
                             {['Name', ...columns, 'Created', 'Actions'].map(
                                 (label) => (
-                                    <th
-                                        key={label}
-                                        className="px-4 py-3 font-medium"
-                                    >
-                                        {label}
-                                    </th>
+                                    <TableHead key={label}>{label}</TableHead>
                                 ),
                             )}
-                        </tr>
-                    </thead>
-                    <tbody>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
                         {page.data.map((row) => {
                             const url = section.path + '/' + row.id;
                             return (
-                                <tr
-                                    key={row.id}
-                                    className="border-t hover:bg-muted/40 [&>td]:px-4 [&>td]:py-4"
-                                >
-                                    <td>
+                                <TableRow key={row.id}>
+                                    <TableCell>
                                         <Link
                                             className="font-medium hover:underline"
                                             href={url}
                                         >
                                             {row.name}
                                         </Link>
-                                    </td>
+                                    </TableCell>
                                     {cells(row)}
-                                    <td>
+                                    <TableCell>
                                         {row.created_at?.slice(0, 10) ?? '—'}
-                                    </td>
-                                    <td className="space-x-4">
-                                        <Link
-                                            href={url}
-                                            className="hover:underline"
+                                    </TableCell>
+                                    <TableCell>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            asChild
                                         >
-                                            View
-                                        </Link>
-                                        <Link
-                                            href={url + '/edit'}
-                                            className="hover:underline"
+                                            <Link href={url}>View</Link>
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            asChild
                                         >
-                                            Edit
-                                        </Link>
-                                    </td>
-                                </tr>
+                                            <Link href={url + '/edit'}>
+                                                Edit
+                                            </Link>
+                                        </Button>
+                                    </TableCell>
+                                </TableRow>
                             );
                         })}
-                    </tbody>
-                </table>
+                    </TableBody>
+                </Table>
                 {!page.data.length && (
                     <p className="p-8 text-center text-muted-foreground">
                         No results found.
                     </p>
                 )}
-            </div>
+            </Card>
             <div className="flex items-center gap-3 text-sm">
                 <span className="mr-auto">
                     {page.total} results · Page {page.current_page}
                 </span>
                 {page.prev_page_url && (
-                    <Link href={page.prev_page_url}>Previous</Link>
+                    <Button variant="outline" size="sm" asChild>
+                        <Link href={page.prev_page_url}>Previous</Link>
+                    </Button>
                 )}
                 {page.next_page_url && (
-                    <Link href={page.next_page_url}>Next</Link>
+                    <Button variant="outline" size="sm" asChild>
+                        <Link href={page.next_page_url}>Next</Link>
+                    </Button>
                 )}
             </div>
         </Page>
@@ -234,40 +264,49 @@ export function Editor({
     const url = record ? section.path + '/' + record.id : section.path;
     return (
         <Page title={(record ? 'Edit ' : 'Add ') + section.label}>
-            <Form
-                action={url}
-                method={record && !multipart ? 'put' : 'post'}
-                className="max-w-xl space-y-5 rounded-xl border p-6 [&_label]:grid [&_label]:gap-2 [&_label]:text-sm [&_label]:font-medium"
-            >
-                {({ errors, processing }) => (
-                    <>
-                        {multipart && record && (
-                            <input type="hidden" name="_method" value="put" />
+            <Card className="max-w-2xl">
+                <CardContent>
+                    <Form
+                        action={url}
+                        method={record && !multipart ? 'put' : 'post'}
+                        className="space-y-5"
+                    >
+                        {({ errors, processing }) => (
+                            <>
+                                {multipart && record && (
+                                    <input
+                                        type="hidden"
+                                        name="_method"
+                                        value="put"
+                                    />
+                                )}
+                                <div className="grid gap-2">
+                                    <Label htmlFor="name">Name</Label>
+                                    <Input
+                                        id="name"
+                                        name="name"
+                                        required
+                                        maxLength={255}
+                                        defaultValue={record?.name}
+                                    />
+                                    <InputError message={errors.name} />
+                                </div>
+                                {children(errors)}
+                                <div className="flex gap-2">
+                                    <Button disabled={processing}>
+                                        {record
+                                            ? 'Save changes'
+                                            : 'Create ' + section.label}
+                                    </Button>
+                                    <Button asChild variant="outline">
+                                        <Link href={section.path}>Cancel</Link>
+                                    </Button>
+                                </div>
+                            </>
                         )}
-                        <label>
-                            Name
-                            <Input
-                                name="name"
-                                required
-                                maxLength={255}
-                                defaultValue={record?.name}
-                            />
-                            <InputError message={errors.name} />
-                        </label>
-                        {children(errors)}
-                        <div className="flex gap-2">
-                            <Button disabled={processing}>
-                                {record
-                                    ? 'Save changes'
-                                    : 'Create ' + section.label}
-                            </Button>
-                            <Button asChild variant="outline">
-                                <Link href={section.path}>Cancel</Link>
-                            </Button>
-                        </div>
-                    </>
-                )}
-            </Form>
+                    </Form>
+                </CardContent>
+            </Card>
         </Page>
     );
 }
@@ -292,39 +331,63 @@ export function Details({
                 </Button>
             }
         >
-            <dl className="space-y-2 rounded-xl border p-6 [&>dd]:mb-5 [&>dd]:break-words [&>dt]:text-sm [&>dt]:text-muted-foreground">
-                {children}
-                <dt>Created</dt>
-                <dd>{record.created_at?.slice(0, 10) ?? '—'}</dd>
-            </dl>
+            <Card>
+                <CardContent>
+                    <dl className="space-y-2 [&>dd]:mb-5 [&>dd]:break-words [&>dt]:text-sm [&>dt]:text-muted-foreground">
+                        {children}
+                        <dt>Created</dt>
+                        <dd>{record.created_at?.slice(0, 10) ?? '—'}</dd>
+                    </dl>
+                </CardContent>
+            </Card>
             <div className="flex justify-between">
-                <Link href={section.path}>
-                    ← All {section.title.toLowerCase()}
-                </Link>
+                <Button variant="outline" asChild>
+                    <Link href={section.path}>
+                        ← All {section.title.toLowerCase()}
+                    </Link>
+                </Button>
                 {canDelete && (
-                    <Form
-                        action={url}
-                        method="delete"
-                        onBefore={() =>
-                            window.confirm(
-                                'Permanently delete ' +
-                                    record.name +
-                                    '? This cannot be undone. ',
-                            )
-                        }
-                    >
-                        {({ processing, errors }) => (
-                            <>
-                                <InputError message={errors.category} />
-                                <Button
-                                    variant="destructive"
-                                    disabled={processing}
-                                >
-                                    Delete {section.label}
-                                </Button>
-                            </>
-                        )}
-                    </Form>
+                    <Dialog>
+                        <DialogTrigger asChild>
+                            <Button variant="destructive">
+                                Delete {section.label}
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <DialogHeader>
+                                <DialogTitle>
+                                    Delete {section.label}?
+                                </DialogTitle>
+                                <DialogDescription>
+                                    This permanently deletes {record.name}. This
+                                    action cannot be undone.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <Form action={url} method="delete">
+                                {({ processing, errors }) => (
+                                    <div className="space-y-4">
+                                        <InputError message={errors.category} />
+                                        <DialogFooter>
+                                            <DialogClose asChild>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                >
+                                                    Cancel
+                                                </Button>
+                                            </DialogClose>
+                                            <Button
+                                                disabled={processing}
+                                                variant="destructive"
+                                            >
+                                                Delete {section.label}
+                                            </Button>
+                                        </DialogFooter>
+                                    </div>
+                                )}
+                            </Form>
+                        </DialogContent>
+                    </Dialog>
                 )}
             </div>
         </Page>

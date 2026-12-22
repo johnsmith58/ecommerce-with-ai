@@ -14,6 +14,12 @@ final class SaveProduct
     public function execute(Product $product, array $data): Product
     {
         $previous = $product->images ?? [];
+        $kept = array_values(array_diff($previous, $data['remove_images'] ?? []));
+        $count = count($kept) + count($data['images'] ?? []);
+        $cover = (int) ($data['cover_index'] ?? 0);
+        if ($count < 1 || $count > 8 || $cover >= $count) {
+            throw ValidationException::withMessages(['images' => 'Keep 1 to 8 images and select a cover from the gallery.']);
+        }
         $uploads = [];
         try {
             foreach ($data['images'] ?? [] as $file) {
@@ -23,11 +29,12 @@ final class SaveProduct
                 }
                 $uploads[] = $path;
             }
-            DB::transaction(function () use ($product, $uploads, $data) {
-                $product->fill(collect($data)->only(['name', 'description', 'stock_quantity'])->all());
-                if ($uploads) {
-                    $product->images = $uploads;
-                }
+            DB::transaction(function () use ($product, $kept, $uploads, $cover, $data) {
+                $product->fill(collect($data)->only(['name', 'description', 'price', 'stock_quantity'])->all());
+                // The first gallery image is the cover, including for existing products.
+                $gallery = [...$kept, ...$uploads];
+                $selected = array_splice($gallery, $cover, 1);
+                $product->images = [...$selected, ...$gallery];
                 $product->save();
                 $product->categories()->sync($data['category_ids']);
             });
@@ -37,8 +44,8 @@ final class SaveProduct
             }
             throw $error;
         }
-        if ($uploads && $previous) {
-            Storage::disk('public')->delete($previous);
+        if ($removed = array_diff($previous, $kept)) {
+            Storage::disk('public')->delete($removed);
         }
 
         return $product;

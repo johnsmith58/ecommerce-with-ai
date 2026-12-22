@@ -1,3 +1,4 @@
+import { TableCell } from '@/components/ui/table';
 import { Listing, layout, categories } from '@/components/management';
 import type { Filters, Category, PageData } from '@/components/management';
 export default function Categories({
@@ -14,9 +15,9 @@ export default function Categories({
             placeholder="Search by name"
             columns={['Description']}
             cells={(category) => (
-                <td className="max-w-xs truncate">
+                <TableCell className="max-w-xs truncate">
                     {category.description ?? '—'}
-                </td>
+                </TableCell>
             )}
         />
     );

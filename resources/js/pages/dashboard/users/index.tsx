@@ -1,3 +1,4 @@
+import { TableCell } from '@/components/ui/table';
 import { Listing, layout, users } from '@/components/management';
 import type { Filters, Member, PageData } from '@/components/management';
 import { Badge } from '@/components/ui/badge';
@@ -16,9 +17,9 @@ export default function Users({
             columns={['Email', 'Access', 'Verification']}
             cells={(user) => (
                 <>
-                    <td>{user.email}</td>
-                    <td>{user.is_admin ? 'Admin' : 'Member'}</td>
-                    <td>
+                    <TableCell>{user.email}</TableCell>
+                    <TableCell>{user.is_admin ? 'Admin' : 'Member'}</TableCell>
+                    <TableCell>
                         <Badge
                             variant={
                                 user.email_verified_at ? 'secondary' : 'outline'
@@ -26,7 +27,7 @@ export default function Users({
                         >
                             {user.email_verified_at ? 'Verified' : 'Pending'}
                         </Badge>
-                    </td>
+                    </TableCell>
                 </>
             )}
         />

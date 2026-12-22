@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { Details, layout, users } from '@/components/management';
 import type { Member } from '@/components/management';
 export default function UserDetails({ user }: { user: Member }) {
@@ -6,7 +7,13 @@ export default function UserDetails({ user }: { user: Member }) {
             <dt>Email</dt>
             <dd>{user.email}</dd>
             <dt>Verification</dt>
-            <dd>{user.email_verified_at ? 'Verified' : 'Pending'}</dd>
+            <dd>
+                <Badge
+                    variant={user.email_verified_at ? 'secondary' : 'outline'}
+                >
+                    {user.email_verified_at ? 'Verified' : 'Pending'}
+                </Badge>
+            </dd>
             <dt>Access</dt>
             <dd>{user.is_admin ? 'Admin' : 'Member'}</dd>
         </Details>

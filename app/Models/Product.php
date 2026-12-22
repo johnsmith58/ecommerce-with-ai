@@ -7,10 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /** @property list<string> $images */
-#[Fillable(['name', 'stock_quantity', 'description'])]
+#[Fillable(['name', 'price', 'stock_quantity', 'description'])]
 class Product extends Model
 {
-    protected $casts = ['images' => 'array', 'stock_quantity' => 'integer'];
+    protected $casts = ['price' => 'decimal:2', 'images' => 'array', 'stock_quantity' => 'integer'];
 
     /** @return BelongsToMany<Category,$this> */
     public function categories(): BelongsToMany
