@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Strategies\AI\CodexImageGenerator;
+use App\Strategies\AI\ImageGenerator;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(ImageGenerator::class, CodexImageGenerator::class);
     }
 
     /**
@@ -26,6 +29,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        if ($this->app->environment('local') && config('product-images.enabled')) {
+            DevCommands::artisan('queue:work --queue=product-images --tries=1 --timeout=650', 'product-images');
+            DevCommands::artisan('schedule:work', 'scheduler');
+        }
+        Gate::define('generate-product-image', fn (User $user): bool => app()->environment(['local', 'testing']) && config('product-images.enabled')
+            && $user->is_admin && $user->hasVerifiedEmail() && $user->id === config('product-images.owner')
+        );
         Gate::define('access-admin', fn (User $user): bool => $user->is_admin === true);
     }
 

@@ -13,10 +13,12 @@ export default function ProductForm({
     product,
     categories,
     uploadLimit,
+    canGenerate,
 }: {
     product: Product | null;
     categories: Product['categories'];
     uploadLimit: number;
+    canGenerate: boolean;
 }) {
     if (!categories.length)
         return (
@@ -106,6 +108,7 @@ export default function ProductForm({
                         <InputError message={errors.description} />
                     </div>
                     <ProductGallery
+                        canGenerate={canGenerate}
                         images={product?.images ?? []}
                         uploadLimit={uploadLimit}
                         errors={errors}

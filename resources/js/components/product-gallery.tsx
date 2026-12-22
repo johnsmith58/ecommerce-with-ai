@@ -1,3 +1,4 @@
+import GenerateProductImage from '@/components/generate-product-image';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Check, Trash2 } from 'lucide-react';
@@ -28,10 +29,12 @@ function Preview({ image, index }: { image: string | File; index: number }) {
 }
 
 export default function ProductGallery({
+    canGenerate,
     images,
     uploadLimit,
     errors,
 }: {
+    canGenerate: boolean;
     images: string[];
     uploadLimit: number;
     errors: Record<string, string>;
@@ -67,6 +70,7 @@ export default function ProductGallery({
         if (upload.current) upload.current.files = transfer.files;
         setGallery(next);
         setWarning('');
+        return true;
     }
     const hasUploads = gallery.some((item) => typeof item !== 'string');
     return (
@@ -92,19 +96,28 @@ export default function ProductGallery({
                 multiple
                 name={hasUploads ? 'images[]' : undefined}
             />
-            <Input
-                type="file"
-                multiple
-                aria-label="Add product images"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={gallery.length >= 8}
-                required={!gallery.length}
-                onChange={(event) => {
-                    const input = event.currentTarget;
-                    update([...gallery, ...Array.from(input.files ?? [])]);
-                    input.value = '';
-                }}
-            />
+            <div className="flex flex-wrap gap-2">
+                <Input
+                    className="min-w-44 flex-1"
+                    type="file"
+                    multiple
+                    aria-label="Add product images"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={gallery.length >= 8}
+                    required={!gallery.length}
+                    onChange={(event) => {
+                        const input = event.currentTarget;
+                        update([...gallery, ...Array.from(input.files ?? [])]);
+                        input.value = '';
+                    }}
+                />
+                {canGenerate && (
+                    <GenerateProductImage
+                        disabled={gallery.length >= 8}
+                        onAdd={(file) => update([...gallery, file]) === true}
+                    />
+                )}
+            </div>
             <p className="text-xs text-muted-foreground">
                 Add one or more JPG, PNG or WebP images. 2 MB each,{' '}
                 {Math.floor((uploadLimit / 1048576) * 100) / 100} MB per save.

@@ -52,6 +52,7 @@ final class ProductController
         $limit = ini_parse_quantity((string) ini_get('post_max_size'));
 
         return Inertia::render('dashboard/products/form', [
+            'canGenerate' => request()->user()->can('generate-product-image'),
             'product' => $product?->load('categories:id,name'),
             'categories' => Category::orderBy('name')->get(['id', 'name']),
             'uploadLimit' => $limit > 0 ? max(0, $limit - 65536) : 16777216,
