@@ -4,7 +4,7 @@ A Laravel 13 and React dashboard for managing products, categories, and users. T
 
 ## Run locally
 
-Install PHP 8.3 or later with PDO SQLite, Composer, Node.js 22.18+ on the 22.x line or 24.11+, and npm. Enable PHP GD for image generation and image tests.
+Install PHP 8.4 or later with PDO SQLite, Composer, Node.js 22.18+ on the 22.x line or 24.11+, and npm. Enable PHP GD for image generation and image tests.
 
 For a fresh checkout on macOS or Linux, run these commands from the repository root.
 
@@ -18,14 +18,20 @@ composer dev
 
 The default configuration uses SQLite. For MySQL, create an empty database and update the database settings in `.env` before running `composer setup`. This command installs dependencies, generates an application key, runs migrations, and builds frontend assets. **Use it only for initial setup** to avoid replacing an existing application key.
 
+## Store assistant
+
+The chat bubble uses the same local owner, Codex binary, feature switch, and ChatGPT login as product image generation. Set up the image generation settings below. On an existing checkout, install the updated Composer and npm dependencies, check the database target, run `php artisan migrate`, rebuild assets, and restart `composer dev`. The default queue listener handles chat. No separate API key is required.
+
+Conversations stay scoped to their owner in Laravel. Each question uses a fresh ephemeral Codex process with recent context. For data questions Laravel validates the requested reports, runs read-only queries, and sends the results to Codex for the answer. This uses your ChatGPT allowance. Results can include customer names and purchase amounts. Keep credentials out of messages. Category sales use current membership and gross item values, so categories can overlap. Use Purchases for net totals.
+
 ## Create your first product
 
 1. Open [the local app](http://localhost:8000), register, and verify your email. With the default log mailer, find the verification URL in `storage/logs/laravel.log`.
 2. In a second terminal, grant access to your verified account. Replace the example email with yours.
 
-   ```bash
-   php artisan admin:grant you@example.com
-   ```
+    ```bash
+    php artisan admin:grant you@example.com
+    ```
 
 3. Refresh [Dashboard](http://localhost:8000/dashboard). Open **Categories** and create at least one category.
 4. Open **Products → Add product**. Enter a name, price, stock quantity, and description. Select one or more categories.

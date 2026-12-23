@@ -315,11 +315,13 @@ export function Details({
     record,
     children,
     canDelete = true,
+    afterDetails,
 }: {
     section: Section;
     record: { id: number; name: string; created_at: string | null };
     children: ReactNode;
     canDelete?: boolean;
+    afterDetails?: ReactNode;
 }) {
     const url = section.path + '/' + record.id;
     return (
@@ -340,6 +342,7 @@ export function Details({
                     </dl>
                 </CardContent>
             </Card>
+            {afterDetails}
             <div className="flex justify-between">
                 <Button variant="outline" asChild>
                     <Link href={section.path}>

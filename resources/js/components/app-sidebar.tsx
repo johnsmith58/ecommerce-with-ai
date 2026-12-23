@@ -4,6 +4,7 @@ import {
     FolderGit2,
     LayoutGrid,
     Package,
+    Receipt,
     Tags,
     Users,
 } from 'lucide-react';
@@ -32,6 +33,7 @@ const mainNavItems: NavItem[] = [
 ];
 
 const managementItems: NavItem[] = [
+    { title: 'Purchases', href: '/dashboard/purchases', icon: Receipt },
     {
         title: 'Products',
         href: '/dashboard/products',

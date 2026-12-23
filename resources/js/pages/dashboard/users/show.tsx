@@ -1,9 +1,19 @@
+import PurchaseHistory from '@/components/purchases/purchase-history';
+import type { HistoryProps } from '@/components/purchases/purchase-history';
 import { Badge } from '@/components/ui/badge';
 import { Details, layout, users } from '@/components/management';
 import type { Member } from '@/components/management';
-export default function UserDetails({ user }: { user: Member }) {
+export default function UserDetails({
+    user,
+    ...history
+}: { user: Member } & HistoryProps) {
     return (
-        <Details section={users} record={user} canDelete={!user.is_admin}>
+        <Details
+            afterDetails={<PurchaseHistory {...history} userId={user.id} />}
+            section={users}
+            record={user}
+            canDelete={!user.is_admin}
+        >
             <dt>Email</dt>
             <dd>{user.email}</dd>
             <dt>Verification</dt>

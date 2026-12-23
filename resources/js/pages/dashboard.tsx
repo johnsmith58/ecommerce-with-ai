@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ArrowUpRight, Package, Tags, Users } from 'lucide-react';
+import { ArrowUpRight, Package, Receipt, Tags, Users } from 'lucide-react';
 import { Page, products, categories, users } from '@/components/management';
 import {
     Card,
@@ -10,6 +10,12 @@ import {
 import { dashboard } from '@/routes';
 
 const modules = [
+    {
+        title: 'Purchases',
+        path: '/dashboard/purchases',
+        icon: Receipt,
+        description: 'Review invoices, discounts and customer spending.',
+    },
     {
         ...products,
         icon: Package,
@@ -32,7 +38,7 @@ export default function Dashboard() {
     return (
         <Page title="Dashboard">
             {auth.user.is_admin === true ? (
-                <section className="grid gap-4 md:grid-cols-3">
+                <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                     {modules.map(({ path, title, icon: Icon, description }) => (
                         <Link
                             key={path}

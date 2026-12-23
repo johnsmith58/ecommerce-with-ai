@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Admin\Purchases\ListPurchases;
 use App\Actions\Admin\Users\CreateUser;
 use App\Actions\Admin\Users\DeleteUser;
 use App\Actions\Admin\Users\ListUsers;
@@ -38,9 +39,9 @@ final class UserController
         return to_route('dashboard.users.show', $user)->with('status', 'User created.');
     }
 
-    public function show(User $user): Response
+    public function show(User $user, Request $request, ListPurchases $purchases): Response
     {
-        return Inertia::render('dashboard/users/show', compact('user'));
+        return Inertia::render('dashboard/users/show', compact('user') + $purchases->execute($request, $user->id));
     }
 
     public function edit(User $user): Response
